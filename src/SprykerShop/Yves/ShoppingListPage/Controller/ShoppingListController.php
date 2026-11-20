@@ -185,6 +185,9 @@ class ShoppingListController extends AbstractShoppingListController
         }
 
         $shoppingListItems = $this->getShoppingListItems($shoppingListOverviewResponseTransfer);
+        $shoppingListItems = $this->getFactory()
+            ->getProductStorageClient()
+            ->expandProductViewTransfersWithProductAbstract($shoppingListItems, $this->getLocale());
 
         $numberFormatConfigTransfer = $this->getFactory()
             ->getUtilNumberService()
