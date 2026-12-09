@@ -30,10 +30,11 @@
     {% endblock %}
 
     {% block content %}
+        {# Looked up once for the whole list, outside of contentInner: a project or the update view can override that block and would skip them. The update view passes the products under data.shoppingListItemProducts. #}
+        {% set isUserActionTrackingEnabled = findWidget('TraceableEventWidget').parameters.isUserActionTrackingEnabled ?? false %}
+        {% set customerItemNumberWidget = findWidget('CustomerItemNumberBatchWidget', [data.shoppingListItemProducts | default(data.shoppingListItems)]) %}
         <tbody>
             {% block contentInner %}
-                {# Looked up once for the whole list: the tracking details are only worth building while the storefront tracks user actions. #}
-                {% set isUserActionTrackingEnabled = findWidget('TraceableEventWidget').parameters.isUserActionTrackingEnabled ?? false %}
                 {% for item in data.shoppingListItems %}
                     {% block shoppingListItem %}
                         {% set isItemAvailable = item.available is defined and item.available and item.price is defined and item.price is not null %}
@@ -131,6 +132,19 @@
                                                                    name="shoppingListItems[{{ item.idShoppingListItem }}]"
                                                                    value="{{ item.shoppingListItem.toArray | json_encode() }}">
                                                         </li>
+                                                    {% endblock %}
+
+                                                    {% block customerItemNumber %}
+                                                        {% set customerItemNumber = customerItemNumberWidget ? customerItemNumberWidget.customerItemNumbers[item.idProductConcrete] | default(null) : null %}
+                                                        {% if customerItemNumber is not empty %}
+                                                            <li class="list__item">
+                                                                {% include molecule('customer-item-number', 'ProductExperienceManagement') ignore missing with {
+                                                                    data: {
+                                                                        customerItemNumber: customerItemNumber,
+                                                                    },
+                                                                } only %}
+                                                            </li>
+                                                        {% endif %}
                                                     {% endblock %}
 
                                                     {% block productAttributes %}

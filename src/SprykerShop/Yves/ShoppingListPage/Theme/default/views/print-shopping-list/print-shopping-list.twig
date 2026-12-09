@@ -47,6 +47,8 @@
     <table class="shopping-list-items">
         {% set isNotesSupported = data.shoppingListItems | filter(item => item.shoppingListItem.shoppingListItemNote.note is not null) %}
         {% set productBarcodeWidget = null %}
+        {% set customerItemNumberWidget = findWidget('CustomerItemNumberBatchWidget', [data.shoppingListItems]) %}
+        {% set customerItemNumbers = customerItemNumberWidget ? customerItemNumberWidget.customerItemNumbers : [] %}
 
         <tbody>
             {% for item in data.shoppingListItems %}
@@ -59,6 +61,9 @@
                         {% endblock %}
                     {% endwidget %}
                     <td>{{ item.sku }}</td>
+                    {% if customerItemNumbers is not empty %}
+                        <td>{{ customerItemNumbers[item.idProductConcrete] | default }}</td>
+                    {% endif %}
                     <td>{{ item.name }}</td>
                     <td>
                         {% if item.prices.DEFAULT is defined %}
@@ -77,6 +82,9 @@
                     <th>{{ 'customer.account.print_shopping_list.table.barcode' | trans }}</th>
                 {% endif %}
                 <th>{{ 'customer.account.print_shopping_list.table.product_sku' | trans }}</th>
+                {% if customerItemNumbers is not empty %}
+                    <th>{{ 'product_experience_management.customer_item_number.label' | trans }}</th>
+                {% endif %}
                 <th>{{ 'customer.account.print_shopping_list.table.product_name' | trans }}</th>
                 <th>{{ 'customer.account.print_shopping_list.table.default_price' | trans }}</th>
                 {% if isNotesSupported %}
